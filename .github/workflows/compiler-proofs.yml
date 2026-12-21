@@ -72,6 +72,18 @@ jobs:
         working-directory: antt
         run: rustup target add x86_64-unknown-linux-musl
       - uses: bazelbuild/setup-bazelisk@b39c379c82683a5f25d34f0d062761f62693e0b2 # v3.0.0
+      # Restored before the compiler so this key hashes only the sources: the
+      # compiler restore puts build/rattle on disk, which rattle/** would then
+      # fold in and move the key between cold and warm runs of one source set.
+      - name: Restore the Bazel disk cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/bazel-disk-cache
+          # The sources, not just the lock file: actions/cache saves a key once,
+          # so a lock-only key freezes while the sources drift under it. The
+          # restore-key fallback still warms from the previous cache.
+          key: bazel-disk-${{ runner.os }}-${{ hashFiles('rattle/**', 'x86-model/**') }}
+          restore-keys: bazel-disk-${{ runner.os }}-
       - name: Restore the bootstrapped compiler
         id: compiler
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -79,12 +91,6 @@ jobs:
           path: rattle/build/rattle
           key: compiler-${{ runner.os }}-${{ hashFiles('rattle/**', 'x86-model/**') }}
           restore-keys: compiler-${{ runner.os }}-
-      - name: Restore the Bazel disk cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/bazel-disk-cache
-          key: bazel-disk-${{ runner.os }}-${{ hashFiles('rattle/MODULE.bazel.lock') }}
-          restore-keys: bazel-disk-${{ runner.os }}-
       - name: Bootstrap the compiler
         id: bootstrap
         run: |
