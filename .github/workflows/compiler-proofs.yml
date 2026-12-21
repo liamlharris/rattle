@@ -1,0 +1,95 @@
+# The compiler's Bazel proof tests (#640). syntax_test is tagged manual, so
+# no wild card reaches it: main went red with no signal (#425) and nothing
+# checked it. This lane runs it and the compiler's own proof suite
+# (//compiler:proved, //compiler:verdicts) on free GitHub-hosted runners.
+#
+# A free runner has 4 CPUs and 16 GB, and a from-scratch bootstrap does not
+# fit one job of it: measured on run 50823111905, stage 0 (antt) takes 17 min,
+# stage 1 (antt compiles the first compiler) 4 h 40 m, and stages 2 to 5 add
+# hours more, against a 6 h job cap; a job killed at the cap saves no cache,
+# so a cold run can never seed itself. The lane therefore caches the
+# bootstrapped compiler build/rattle and only rebuilds what it has:
+#
+#   - nothing changed under rattle/ or x86-model/: the cache key hits, the
+#     bootstrap is skipped, and Bazel's disk cache makes the run quick;
+#   - the sources changed: ./bootstrap.sh build/rattle rebuilds from the
+#     cached compiler, the about-45-minute path rattle/README.md gives;
+#   - nothing is cached yet: the job stops with an error. Seeding the first
+#     compiler needs a decision this PR does not make: publishing a prebuilt
+#     rattle for the lane to download (reviews/2026-12-19-mythos-structural-
+#     review.md, item 230), or splitting the bootstrap across jobs. Until
+#     then the lane is red, which is the honest state: it cannot run yet.
+#
+# Not a required check while the lane is new: a red run is a signal to read.
+name: compiler-proofs
+
+on:
+  pull_request:
+    paths:
+      - "rattle/compiler/**"
+      - ".github/workflows/compiler-proofs.yml"
+  schedule:
+    - cron: "29 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compiler-proofs-${{ github.ref }}
+  # a nightly run finishes, so main is known green or red at each commit; a PR keeps only its newest
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  proofs:
+    name: compiler proof tests
+    # the schedule runs in this repository only, not in every fork
+    if: github.event_name != 'schedule' || github.repository == 'openrattleorg/rattle'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The compiler needs a CPU with AVX2, as rattle/README.md says
+        run: grep -q avx2 /proc/cpuinfo || { echo "::error::this runner lacks the AVX2 rattle/README.md requires"; exit 1; }
+      - name: Install the pinned toolchain
+        working-directory: antt
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Install the musl target
+        working-directory: antt
+        run: rustup target add x86_64-unknown-linux-musl
+      - uses: bazelbuild/setup-bazelisk@b39c379c82683a5f25d34f0d062761f62693e0b2 # v3.0.0
+      - name: Restore the bootstrapped compiler
+        id: compiler
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: rattle/build/rattle
+          key: compiler-${{ runner.os }}-${{ hashFiles('rattle/**', 'x86-model/**') }}
+          restore-keys: compiler-${{ runner.os }}-
+      - name: Restore the Bazel disk cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/bazel-disk-cache
+          key: bazel-disk-${{ runner.os }}-${{ hashFiles('rattle/MODULE.bazel.lock') }}
+          restore-keys: bazel-disk-${{ runner.os }}-
+      - name: Bootstrap the compiler
+        run: |
+          cd rattle
+          if [ -x build/rattle ]; then
+            if [ "${{ steps.compiler.outputs.cache-hit }}" = "true" ]; then
+              echo "The cached compiler matches these sources; the bootstrap is skipped."
+            else
+              # The sources changed. Rebuild from the cached compiler, as rattle/README.md says.
+              ./bootstrap.sh build/rattle
+            fi
+          else
+            # A from-scratch bootstrap does not fit one job of a free runner (the
+            # workflow header has the measured stages), and a job killed at the
+            # cap saves no cache, so trying here could never seed the next run.
+            echo "::error::no cached compiler: seeding the first one needs a decision this lane does not make (see #640 and the workflow header); until then this lane cannot run"
+            exit 1
+          fi
+      - name: Run the proof tests
+        run: |
+          cd rattle
+          bazel test --disk_cache="${{ runner.temp }}/bazel-disk-cache" --test_output=errors \
+            //compiler/syntax:syntax_test //compiler:proved //compiler:verdicts
