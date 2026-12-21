@@ -87,12 +87,12 @@ Platforms down, capabilities across. Each cell shows how many of its features wo
 
 | | AnTT proof checker runs on it | Rattle compiler runs on it | Compiles programs for it | Proofs reach | CI on every pull request |
 |---|---|---|---|---|---|
-| **Linux x86-64** | 🟢 4&nbsp;of&nbsp;8 <sub>features</sub> | 🟢 16&nbsp;of&nbsp;42 <sub>features</sub> | 🟢 113&nbsp;of&nbsp;138 <sub>features</sub> | 🟢 4&nbsp;of&nbsp;8 <sub>features · machine code</sub> | 🟡 5&nbsp;of&nbsp;5 <sub>checks · landing gate · [#1194]</sub> |
-| **Linux ARM64** | 🟢 4&nbsp;of&nbsp;8 <sub>features · [#21]</sub> | 🟡 0&nbsp;of&nbsp;42 <sub>features · [#21]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#1]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · machine code · [#1]</sub> | 🟢 3&nbsp;of&nbsp;5 <sub>checks · AnTT build · [#21]</sub> |
-| **Linux RISC-V** | 🟡 0&nbsp;of&nbsp;8 <sub>features · [#14]</sub> | 🟡 0&nbsp;of&nbsp;42 <sub>features · [#14]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#14]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · machine code · [#14]</sub> | 🟡 0&nbsp;of&nbsp;5 <sub>checks · [#14]</sub> |
-| **macOS Apple silicon** | 🟢 4&nbsp;of&nbsp;8 <sub>features · native build · [#15]</sub> | 🟡 0&nbsp;of&nbsp;42 <sub>features · use a Linux VM today · [#15]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#15]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · machine code, OS assumed · [#15]</sub> | 🟢 2&nbsp;of&nbsp;5 <sub>checks · AnTT build · [#15]</sub> |
-| **Windows x86-64** | 🟡 0&nbsp;of&nbsp;8 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;42 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · up to the OS · [#16]</sub> | 🟡 2&nbsp;of&nbsp;5 <sub>checks · [#16]</sub> |
-| **Windows ARM64** | 🟡 0&nbsp;of&nbsp;8 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;42 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · up to the OS · [#16]</sub> | 🟡 2&nbsp;of&nbsp;5 <sub>checks · [#16]</sub> |
+| **Linux x86-64** | 🟢 4&nbsp;of&nbsp;8 <sub>features</sub> | 🟢 17&nbsp;of&nbsp;43 <sub>features</sub> | 🟢 113&nbsp;of&nbsp;138 <sub>features</sub> | 🟢 4&nbsp;of&nbsp;8 <sub>features · machine code</sub> | 🟡 5&nbsp;of&nbsp;5 <sub>checks · landing gate · [#1194]</sub> |
+| **Linux ARM64** | 🟢 4&nbsp;of&nbsp;8 <sub>features · [#21]</sub> | 🟡 0&nbsp;of&nbsp;43 <sub>features · [#21]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#1]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · machine code · [#1]</sub> | 🟢 3&nbsp;of&nbsp;5 <sub>checks · AnTT build · [#21]</sub> |
+| **Linux RISC-V** | 🟡 0&nbsp;of&nbsp;8 <sub>features · [#14]</sub> | 🟡 0&nbsp;of&nbsp;43 <sub>features · [#14]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#14]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · machine code · [#14]</sub> | 🟡 0&nbsp;of&nbsp;5 <sub>checks · [#14]</sub> |
+| **macOS Apple silicon** | 🟢 4&nbsp;of&nbsp;8 <sub>features · native build · [#15]</sub> | 🟡 0&nbsp;of&nbsp;43 <sub>features · use a Linux VM today · [#15]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#15]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · machine code, OS assumed · [#15]</sub> | 🟢 2&nbsp;of&nbsp;5 <sub>checks · AnTT build · [#15]</sub> |
+| **Windows x86-64** | 🟡 0&nbsp;of&nbsp;8 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;43 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · up to the OS · [#16]</sub> | 🟡 2&nbsp;of&nbsp;5 <sub>checks · [#16]</sub> |
+| **Windows ARM64** | 🟡 0&nbsp;of&nbsp;8 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;43 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · [#16]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · up to the OS · [#16]</sub> | 🟡 2&nbsp;of&nbsp;5 <sub>checks · [#16]</sub> |
 | **iOS / iPadOS** | 🔴 Not planned <sub>check on a computer</sub> | 🔴 Not planned <sub>compile on a computer</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · libraries · [#15]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · the program · [#15]</sub> | 🟡 0&nbsp;of&nbsp;5 <sub>checks · [#15]</sub> |
 | **Android** | 🔴 Not planned <sub>check on a computer</sub> | 🔴 Not planned <sub>compile on a computer</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · .so with JNI · [#19]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · up to the OS · [#19]</sub> | 🟡 0&nbsp;of&nbsp;5 <sub>checks · [#19]</sub> |
 | **Web**<br><sub>(WebAssembly)</sub> | 🔴 Not planned <sub>check on a computer</sub> | 🔴 Not planned <sub>compile on a computer</sub> | 🟡 0&nbsp;of&nbsp;138 <sub>features · wasm32 + WASI, 2027 · [#20]</sub> | 🟡 0&nbsp;of&nbsp;8 <sub>features · up to the OS · [#20]</sub> | 🟡 0&nbsp;of&nbsp;5 <sub>checks · [#20]</sub> |
@@ -114,7 +114,7 @@ Platforms down, capabilities across. Each cell shows how many of its features wo
 
 | | Proof tooling | Front end and UI | Backend and servers | Cloud infrastructure |
 |---|---|---|---|---|
-| **Status** | 🟡 10&nbsp;of&nbsp;27 <sub>features · [#45]</sub> | 🟡 86&nbsp;of&nbsp;107 <sub>features · [#56]</sub> | 🟡 23&nbsp;of&nbsp;29 <sub>features · [#69]</sub> | 🟡 5&nbsp;of&nbsp;11 <sub>features · [#70]</sub> |
+| **Status** | 🟡 11&nbsp;of&nbsp;28 <sub>features · [#45]</sub> | 🟡 86&nbsp;of&nbsp;107 <sub>features · [#56]</sub> | 🟡 23&nbsp;of&nbsp;29 <sub>features · [#69]</sub> | 🟡 5&nbsp;of&nbsp;11 <sub>features · [#70]</sub> |
 
 **Infra**
 

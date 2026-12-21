@@ -13,6 +13,7 @@ $ cargo rattle proof-status     # render the verdict table: what proved what
 $ cargo rattle metadata [FOLDER] # the package and its dependencies, as JSON
 $ cargo rattle tree [FOLDER]     # print the dependency graph, as cargo tree does
 $ cargo rattle lock [FOLDER]     # write Rattle.lock.json; --locked checks that it is current
+$ cargo rattle advisories [FOLDER] # check the lock against the advisory list; exit 1 on a match
 $ cargo rattle vendor [PATH]     # copy every dependency's source into the repo, as cargo vendor does
 $ cargo rattle tree -p NAME      # in a workspace: one member (also --workspace, --exclude)
 $ cargo rattle bench [FILTER]    # time the programs in benches/, as cargo bench and criterion do
@@ -261,6 +262,49 @@ cargo rattle: Rattle.lock.json is up to date
 - **Not done.** `update` (taking newer versions) and `audit`; `--locked` on commands other
   than `lock` and `vendor`; reading the lock file in Bazel, which would change `crates.bzl`.
   Feature flags are not part of this. For a workspace, see "Workspaces" below.
+
+## Advisories
+
+`cargo rattle advisories [FOLDER]` checks every package of `Rattle.lock.json` against the
+advisory list that ships with the tool, `stack/cargo-rattle/advisories.json`, and exits 1
+when a locked package has a known vulnerability, as `cargo audit` does against the RustSec
+database. It reads local files only and never downloads, and in a workspace it reads the
+root's lock, the one `lock --locked` checks.
+
+```console
+$ cargo rattle advisories
+cargo rattle: no known vulnerabilities in the 2 package(s) of Rattle.lock.json
+```
+
+The list is JSON for the same reason the lock file is: the script is the standard library
+alone, and this is package data beside it. Each entry names the `package`, the exact
+`affected` versions, the `fixed` version and a `description`:
+
+```json
+{
+  "format_version": 1,
+  "advisories": [
+    {
+      "package": "core",
+      "affected": ["1.0.0", "1.2.0"],
+      "fixed": "1.2.3",
+      "description": "the parser overflows on long input"
+    }
+  ]
+}
+```
+
+- **Why the list ships with the tool.** A project that carried its own copy would simply
+  empty it. The list is reviewed like the rest of the tool: an entry lands by pull request,
+  and a malformed one (a version that is not `1.2.3`, a missing field) is a refusal naming
+  it, never a package that goes unchecked by accident. It starts empty: an entry names a
+  vulnerability someone has reviewed, so none is invented to fill the file.
+- **What it matches.** The exact versions in `affected`, by name and version, over every
+  entry of the lock's `packages` — the transitive dependencies too, which is the point: a
+  vulnerability one package deep still reaches the program. A version the advisory does not
+  name is not a match, even when it is the `fixed` one.
+- **What it is not.** `audit`, planned in [rfcs/0000-package-index.md](../../rfcs/0000-package-index.md),
+  compares the lock with the index (yanks and hashes); this command never asks the index.
 
 ## Vendor
 
