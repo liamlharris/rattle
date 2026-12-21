@@ -118,5 +118,10 @@ jobs:
         if: steps.bootstrap.outputs.skip != 'true'
         run: |
           cd rattle
+          # A free runner has 4 CPUs and 16 GB; cap Bazel's RAM budget and job
+          # count below the machine so the server JVM and any single heavy test
+          # action keep headroom instead of tripping the OOM killer. These are
+          # unmeasured: tune them against the first warm run that gets this far.
           bazel test --disk_cache="${{ runner.temp }}/bazel-disk-cache" --test_output=errors \
+            --local_ram_resources="HOST_RAM*.5" --jobs=3 \
             //compiler/syntax:syntax_test //compiler:proved //compiler:verdicts
