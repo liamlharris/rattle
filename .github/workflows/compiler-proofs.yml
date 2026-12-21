@@ -31,6 +31,10 @@ name: compiler-proofs
 
 on:
   pull_request:
+    # A warm run is hours of shared free runners, so a pull request runs the
+    # lane only when it carries the compiler-proofs label (as platforms.yml
+    # gates its long lanes); nightly on main and dispatch cover the rest.
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "rattle/compiler/**"
       - ".github/workflows/compiler-proofs.yml"
@@ -41,16 +45,20 @@ on:
 permissions:
   contents: read
 
+# Adding any other label must not cancel a run, so that event gets a group of its own.
 concurrency:
-  group: compiler-proofs-${{ github.ref }}
+  group: compiler-proofs-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'compiler-proofs' && format('-{0}', github.run_id) || '' }}
   # a nightly run finishes, so main is known green or red at each commit; a PR keeps only its newest
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   proofs:
     name: compiler proof tests
-    # the schedule runs in this repository only, not in every fork
-    if: github.event_name != 'schedule' || github.repository == 'openrattleorg/rattle'
+    # the schedule runs in this repository only, not in every fork; on a pull
+    # request the lane runs only when the compiler-proofs label asks for it
+    if: >-
+      (github.event_name != 'schedule' || github.repository == 'openrattleorg/rattle') &&
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'compiler-proofs'))
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
