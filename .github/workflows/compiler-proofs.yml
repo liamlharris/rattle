@@ -14,13 +14,19 @@
 #     bootstrap is skipped, and Bazel's disk cache makes the run quick;
 #   - the sources changed: ./bootstrap.sh build/rattle rebuilds from the
 #     cached compiler, the about-45-minute path rattle/README.md gives;
-#   - nothing is cached yet: the job stops with an error. Seeding the first
-#     compiler needs a decision this PR does not make: publishing a prebuilt
-#     rattle for the lane to download (reviews/2026-12-19-mythos-structural-
-#     review.md, item 230), or splitting the bootstrap across jobs. Until
-#     then the lane is red, which is the honest state: it cannot run yet.
+#   - nothing is cached yet: the job skips with a notice instead of running.
+#     Seeding the first compiler needs a decision this PR does not make:
+#     publishing a prebuilt rattle for the lane to download (reviews/
+#     2026-12-19-mythos-structural-review.md, item 230), or running the
+#     bootstrap once on a larger or self-hosted runner. The cold bootstrap
+#     cannot finish on a free runner and a job killed at the cap saves no
+#     cache, so trying here could never seed the next run either. Splitting
+#     the bootstrap across jobs would need bootstrap.sh to resume between
+#     stages, which it does not (it removes build/stage1 to 5 at the start).
+#     Until a seed exists the lane skips green: the tests did not run.
 #
-# Not a required check while the lane is new: a red run is a signal to read.
+# Not a required check while the lane is new: a green run that skipped means
+# the tests did not run; the notice says so.
 name: compiler-proofs
 
 on:
@@ -72,6 +78,7 @@ jobs:
           key: bazel-disk-${{ runner.os }}-${{ hashFiles('rattle/MODULE.bazel.lock') }}
           restore-keys: bazel-disk-${{ runner.os }}-
       - name: Bootstrap the compiler
+        id: bootstrap
         run: |
           cd rattle
           if [ -x build/rattle ]; then
@@ -82,13 +89,19 @@ jobs:
               ./bootstrap.sh build/rattle
             fi
           else
-            # A from-scratch bootstrap does not fit one job of a free runner (the
-            # workflow header has the measured stages), and a job killed at the
-            # cap saves no cache, so trying here could never seed the next run.
-            echo "::error::no cached compiler: seeding the first one needs a decision this lane does not make (see #640 and the workflow header); until then this lane cannot run"
-            exit 1
+            # Nothing was restored. A from-scratch bootstrap does not fit one
+            # job of a free runner (the workflow header has the measured
+            # stages) and a job killed at the cap saves no cache, so trying
+            # here could never seed the next run. Skip with a notice instead
+            # of failing: the lane is advisory, and red on every run only
+            # burns queue attention (MISTAKES.yaml ci-queue-grew-unbounded).
+            # Seeding is a decision this lane does not make; the header names
+            # the options. The static text below interpolates nothing.
+            echo "::notice::no cached compiler for these sources: the cold bootstrap does not fit a free runner, so the proof tests did not run. Seeding the cache needs a larger or self-hosted runner, or a published prebuilt rattle (see the workflow header and #640)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Run the proof tests
+        if: steps.bootstrap.outputs.skip != 'true'
         run: |
           cd rattle
           bazel test --disk_cache="${{ runner.temp }}/bazel-disk-cache" --test_output=errors \
