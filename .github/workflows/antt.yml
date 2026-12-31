@@ -24,7 +24,7 @@ concurrency:
 jobs:
   changes:
     name: does this touch antt
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     outputs:
       antt: ${{ steps.diff.outputs.antt }}
       stack: ${{ steps.diff.outputs.stack }}
@@ -62,7 +62,7 @@ jobs:
     name: devloop --landing (Linux x86-64)
     needs: changes
     if: needs.changes.outputs.antt == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 350
     defaults:
       run:
@@ -128,7 +128,7 @@ jobs:
     name: stack library tests
     needs: changes
     if: needs.changes.outputs.stack == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -145,7 +145,7 @@ jobs:
 
   repo:
     name: repo checks (workflows, Windows paths, fork changes)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -220,7 +220,7 @@ jobs:
     name: ci-ok
     if: always()
     needs: [changes, macos, stack, repo]
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 5
     steps:
       - name: Every needed job passed or skipped on purpose

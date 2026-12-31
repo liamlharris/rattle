@@ -24,7 +24,7 @@ concurrency:
 jobs:
   issue:
     if: github.event_name == 'issues'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     steps:
       - uses: actions/first-interaction@1c4688942c71f71d4f5502a26ea67c331730fa4d # v3.1.0
         with:
@@ -35,7 +35,7 @@ jobs:
 
   pull-request:
     if: github.event_name != 'issues'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     steps:
       - name: Greet first-time pull requests not yet greeted
         env:

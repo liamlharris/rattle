@@ -38,7 +38,7 @@ concurrency:
 jobs:
   bot:
     name: approve CI, merge, reconcile
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 30
     permissions:
       contents: write

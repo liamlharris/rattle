@@ -30,7 +30,7 @@ concurrency:
 jobs:
   recheck:
     name: proved-kernel recheck (Linux x86-64)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 180
     defaults:
       run:

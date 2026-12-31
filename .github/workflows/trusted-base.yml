@@ -32,7 +32,7 @@ concurrency:
 jobs:
   trusted-base:
     name: trusted-base
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     timeout-minutes: 10
     steps:
       - name: Read the PR
